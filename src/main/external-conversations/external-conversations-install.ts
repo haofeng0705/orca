@@ -1,3 +1,4 @@
+import { dingTalkHostFor } from '../dingtalk/dingtalk-host-install'
 import type { RuntimeStore } from '../runtime/construction/runtime-store-contract'
 import {
   installLeaveLines,
@@ -217,9 +218,12 @@ function connectorReplyOutbox(
 ): { fill: ConversationReplyFill; admitted: (sessionId: string) => void } {
   const journal = () => getStructuredAgentSessionHost()?.deps.store.connectorReplies() ?? null
   const filled = () =>
-    [runtime.getConnectorCloud?.(), runtime.telegramHost, runtime.larkHost].forEach((c) =>
-      c?.repliesFilled()
-    )
+    [
+      runtime.getConnectorCloud?.(),
+      runtime.telegramHost,
+      runtime.larkHost,
+      dingTalkHostFor(runtime)?.service
+    ].forEach((c) => c?.repliesFilled())
   const usageLimitDisposition = async (sessionId: string, turnItemId: string) =>
     getStructuredAgentSessionHost()?.usageLimitContinue.disposition(sessionId, turnItemId)
   const { retry, settleWith } = liveEmptyTurnRetry(journal, getStructuredAgentSessionHost, signal)
